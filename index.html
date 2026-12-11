@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kanban Board | Task Manager</title>
+    <meta name="description" content="A Kanban task manager written in TypeScript. Tasks are saved in the browser with localStorage." />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- Inline SVG icon set: works offline and from file:// (no icon CDN needed). -->
+    <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+      <defs>
+        <symbol id="i-board" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M9 4v16M15 4v16" />
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14" />
+        </symbol>
+        <symbol id="i-plus-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v8M8 12h8" />
+        </symbol>
+        <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="4" width="14" height="17" rx="2" />
+          <path d="M9 4V3h6v1" />
+          <path d="M9 10h6M9 14h4" />
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </symbol>
+        <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8 12.5l2.5 2.5L16 9" />
+        </symbol>
+        <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+          <path d="M14 6l4 4" />
+        </symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" />
+        </symbol>
+        <symbol id="i-speaker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 10v4h3l4 3V7L7 10H4z" />
+          <path d="M15 9.5a3.5 3.5 0 010 5M18 6.5a7.5 7.5 0 010 11" />
+        </symbol>
+        <symbol id="i-speaker-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 10v4h3l4 3V7L7 10H4z" />
+          <path d="M16 10l4 4M20 10l-4 4" />
+        </symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="5" width="16" height="15" rx="2" />
+          <path d="M4 10h16M9 3v4M15 3v4" />
+        </symbol>
+        <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3v18" />
+          <path d="M6 4h11l-2 4 2 4H6" />
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 7L5 12l5 5" />
+          <path d="M5 12h9a5 5 0 015 5" />
+        </symbol>
+        <symbol id="i-play" viewBox="0 0 24 24">
+          <path d="M8 5l11 7-11 7V5z" fill="currentColor" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 13l4 4L19 7" />
+        </symbol>
+        <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8V6a2 2 0 012-2h4l2 2h6a2 2 0 012 2v2" />
+          <path d="M3 8h18l-2 10H5L3 8z" />
+        </symbol>
+        <symbol id="i-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4l9 16H3l9-16z" />
+          <path d="M12 10v4M12 17h.01" />
+        </symbol>
+        <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 4h11l3 3v13H5z" />
+          <path d="M9 4v5h6M9 20v-6h6v6" />
+        </symbol>
+        <symbol id="i-lines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h16M4 12h16M4 17h10" />
+        </symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24">
+          <path d="M12 20s-7-4.5-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.5-7 9-7 9z" fill="currentColor" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="app-shell">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="app-header__inner">
+          <div class="brand">
+            <span class="brand__icon"><svg class="icon"><use href="#i-board"></use></svg></span>
+            <h1 class="brand__title">Kanban</h1>
+          </div>
+          <div class="app-header__actions">
+            <button
+              type="button"
+              id="voice-toggle"
+              class="header-btn header-btn--voice is-on"
+              aria-pressed="true"
+              title="Voice announcements: on"
+              aria-label="Voice announcements: on"
+            >
+              <svg class="icon"><use id="voice-icon" href="#i-speaker"></use></svg>
+            </button>
+            <button type="button" id="add-task-btn" class="header-btn header-btn--primary" title="Create Task" aria-label="Create task">
+              <svg class="icon"><use href="#i-plus"></use></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Board: the three columns are rendered by dist/app.js -->
+      <main class="board">
+        <div id="columns-container" class="board__grid"></div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        <p>Kanban Task Manager &middot; Akram Khaled <svg class="icon app-footer__heart"><use href="#i-heart"></use></svg></p>
+      </footer>
+    </div>
+
+    <!-- Add / edit task modal -->
+    <div id="modal-overlay" class="modal-overlay is-hidden">
+      <div id="task-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal__header">
+          <h2 id="modal-title" class="modal__title">
+            <svg class="icon modal__title-icon"><use id="modal-icon" href="#i-plus-circle"></use></svg>
+            <span id="modal-title-text">Create New Task</span>
+          </h2>
+          <button type="button" id="close-modal-btn" class="modal__close" aria-label="Close">
+            <svg class="icon"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+
+        <form id="task-form" class="modal__body" novalidate>
+          <div class="field">
+            <label class="field__label" for="task-title">
+              <svg class="icon"><use href="#i-clipboard"></use></svg>
+              Task title
+            </label>
+            <input
+              id="task-title"
+              name="title"
+              type="text"
+              class="input"
+              maxlength="100"
+              autocomplete="off"
+              placeholder="What needs to be done?"
+            />
+            <p id="title-error" class="field__error is-hidden"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="task-priority">
+                <svg class="icon"><use href="#i-flag"></use></svg>
+                Priority
+              </label>
+              <select id="task-priority" name="priority" class="input">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="task-due-date">
+                <svg class="icon"><use href="#i-calendar"></use></svg>
+                Due date
+              </label>
+              <input id="task-due-date" name="dueDate" type="date" class="input" />
+              <p id="date-error" class="field__error is-hidden"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="task-description">
+              <svg class="icon"><use href="#i-lines"></use></svg>
+              Description
+            </label>
+            <textarea
+              id="task-description"
+              name="description"
+              class="input input--textarea"
+              rows="3"
+              maxlength="500"
+              placeholder="Add more details about this task..."
+            ></textarea>
+            <div class="field__footer">
+              <p id="description-error" class="field__error is-hidden"></p>
+              <p id="char-count" class="field__count">0/500</p>
+            </div>
+          </div>
+
+          <div class="modal__actions">
+            <button type="button" id="cancel-btn" class="btn btn--ghost">Cancel</button>
+            <button type="submit" id="submit-btn" class="btn btn--primary">
+              <svg class="icon"><use id="submit-icon" href="#i-plus"></use></svg>
+              <span id="submit-btn-text">Add Task</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+    <!--
+      A plain classic script on purpose: ES modules are blocked over file://,
+      so dist/app.js is the TypeScript compiled into one file with no imports.
+    -->
+    <script src="dist/app.js"></script>
+  </body>
+</html>
